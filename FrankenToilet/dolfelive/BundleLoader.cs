@@ -7,12 +7,12 @@ namespace FrankenToilet.dolfelive;
 public static class BundleLoader
 {
     public static AssetBundle bundle;
-
+    
     static BundleLoader()
     {
-        Assembly asm = typeof(Plugin).Assembly;
-
-        using Stream? resStream = asm.GetManifestResourceStream("FrankenToilet.dolfelive.dolfe.bundle");
-        bundle = AssetBundle.LoadFromStream(resStream);
+        var asm = typeof(Plugin).Assembly;
+        
+        using var resStream = asm.GetManifestResourceStream(name: "FrankenToilet.dolfelive.dolfe.bundle");
+        bundle = AssetBundle.LoadFromStream(stream: resStream);
     }
 }

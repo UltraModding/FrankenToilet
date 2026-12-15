@@ -7,6 +7,6 @@ public static class ListExtensions
 {
     public static string ToJoinedString<T>(this List<T> list)
     {
-        return string.Join(", ", list.Select(_ => _?.ToString()));
+        return string.Join(separator: ", ", values: list.Select(selector: _ => _?.ToString()));
     }
 }

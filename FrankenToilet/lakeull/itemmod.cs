@@ -54,7 +54,7 @@ public class ItemModMain
         //LogHelper.LogInfo(bundlePath);
 
         // loads bundle
-        LogHelper.LogInfo("[lakeul] Loading assets");
+        LogHelper.LogInfo("Loading assets");
         byte[] data;
         try
         {
@@ -68,7 +68,7 @@ public class ItemModMain
         }
         catch (Exception ex)
         {
-            LogHelper.LogError($"[lakeull] Error loading assets: " + ex.Message);
+            LogHelper.LogError($"Error loading assets: " + ex.Message);
             return;
         }
         bundle = AssetBundle.LoadFromMemory(data);
@@ -250,9 +250,9 @@ public class ItemModMain
                 GameObject bigcoin = GameObject.Instantiate(bigcoinaddress);
                 bigcoin.transform.SetPositionAndRotation(NewMovement.Instance.transform.position, new Quaternion(0f, 0f, 0f, 0f));
                 bigcoin.transform.GetComponent<Rigidbody>().useGravity = false;
-                bigcoin.transform.GetComponent<Rigidbody>().velocity = new Vector3(0f, 5f, 0f);
+                bigcoin.transform.GetComponent<Rigidbody>().velocity = 5f * -NewMovement.Instance.rb.GetGravityDirection();
                 bigcoin.transform.localScale = new Vector3(30f, 30f, 30f);
-                bigcoin.transform.Translate(new Vector3(0f, 3f, 0f));
+                bigcoin.transform.Translate(3f * -NewMovement.Instance.rb.GetGravityDirection());
                 bigcoin.AddComponent<AlwaysLookAtCamera>();
                 bigcoin.GetComponent<Coin>().power = 30;
             }
@@ -294,30 +294,9 @@ public class ItemModMain
         // ability 4, gatorade
         else if (abilityIndex == 4)
         {
-            float bigOrSmall = UnityEngine.Random.Range(0, 3);
-            float sizeRandomIndex;
-            if(bigOrSmall == 0)
-            {
-                sizeRandomIndex = UnityEngine.Random.Range(.01f, .75f);
-            } else if(bigOrSmall == 1)
-            {
-                sizeRandomIndex = UnityEngine.Random.Range(1f, 2.5f);
-            } else
-            {
-                sizeRandomIndex = UnityEngine.Random.Range(.5f, 1.5f);
-            }
-            NewMovement.instance.transform.localScale = new Vector3(sizeRandomIndex, sizeRandomIndex, sizeRandomIndex);
-            NewMovement.instance.transform.Find("Main Camera").localScale = new Vector3(1 / sizeRandomIndex, 1 / sizeRandomIndex, 1 / sizeRandomIndex); // inverse of the size
-            NewMovement.instance.transform.Find("SlopeCheck").localScale = new Vector3(1 / sizeRandomIndex, 1 / sizeRandomIndex, 1 / sizeRandomIndex); // inverse of the size
-            NewMovement.instance.transform.Find("GroundCheck").localScale = new Vector3(.8f / sizeRandomIndex, .8f / sizeRandomIndex, .85f / sizeRandomIndex); // inverse of the size
-            NewMovement.instance.transform.Find("Main Camera").GetComponent<Camera>().nearClipPlane = 0.0001f;
-            NewMovement.instance.transform.Find("Main Camera").GetComponent<Camera>().farClipPlane = 10000f;
-            if (sizeRandomIndex > 1)
-            {
-                // makes player bigger if the player will get bigger to make sure the player can touch the ground
-                NewMovement.instance.transform.Find("SlopeCheck").localScale = new Vector3(1 * sizeRandomIndex, 1 * sizeRandomIndex, 1 * sizeRandomIndex);
-                NewMovement.instance.transform.Find("GroundCheck").localScale = new Vector3(.8f * sizeRandomIndex, .8f * sizeRandomIndex, .85f * sizeRandomIndex);
-            }
+            // Sets the gravity to a random value between -5 and -100, edited by: Alma
+            float _grav = UnityEngine.Random.Range(-5, -100);
+            NewMovement.Instance.SwitchGravity(new Vector3(0f, _grav, 0f));
         }
         // ability 5, orbitular dog ( black hole)
         else if (abilityIndex == 5)
@@ -340,6 +319,7 @@ public class ItemModMain
             donutInstanceCollider.GetComponent<JumpPad>().lightLaunchSound = audioSourceDonut.clip;
             donutInstanceCollider.GetComponent<JumpPad>().origPitch = 1;
             donutInstance.transform.position = new Vector3(NewMovement.Instance.transform.position.x, NewMovement.Instance.transform.position.y - 2, NewMovement.Instance.transform.position.z);
+            donutInstance.transform.rotation = Quaternion.FromToRotation(Vector3.up, -NewMovement.Instance.rb.GetGravityDirection().normalized);
         }
 
         // plays the use sound effect
